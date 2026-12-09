@@ -79,7 +79,8 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
 
     var waitForFocusLockSwitch: MaterialSwitch
 
-    private val timeOptions = mActivity.resources.getStringArray(R.array.time_options)
+    // This order mirrors R.array.time_options; labels are localized, preferences are not.
+    private val timeOptionSeconds = intArrayOf(0, 3, 5, 8, 10)
 
     private var includeAudioSetting: View
     private var enableEISSetting: View
@@ -278,8 +279,8 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
                     p3: Long
                 ) {
 
-                    val selectedOption = focusTimeoutSpinner.selectedItem.toString()
-                    updateFocusTimeout(selectedOption)
+                    val seconds = timeOptionSeconds.getOrNull(position) ?: return
+                    camConfig.focusTimeout = seconds.toLong()
 
                 }
 
@@ -298,21 +299,8 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
                     p3: Long
                 ) {
 
-                    val selectedOption = timerSpinner.selectedItem.toString()
-
-                    if (selectedOption == timeOptions[0]) {
-                        updateTimerDuration(0)
-                    } else {
-                        try {
-                            val durS = selectedOption.substring(0, selectedOption.length - 1)
-                            updateTimerDuration(durS.toInt())
-                        } catch (exception: Exception) {
-                            mActivity.showMessage(
-                                getString(R.string.unexpected_error_while_setting_timer_duration)
-                            )
-                        }
-                    }
-
+                    val seconds = timeOptionSeconds.getOrNull(position) ?: return
+                    updateTimerDuration(seconds)
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {}
@@ -344,7 +332,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
                 }
 
                 if (!mActivity.videoCapturer.includeAudio) {
-                    mActivity.showMessage("Enabling audio while recording is not currently supported when it was disabled at the start")
+                    mActivity.showMessage(R.string.audio_enable_while_recording_unsupported)
                     includeAudioToggle.isChecked = false
                     return@setOnCheckedChangeListener
                 }
@@ -523,28 +511,16 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
     }
 
 
-    fun updateFocusTimeout(selectedOption: String) {
-
-        if (selectedOption == timeOptions[0]) {
-            camConfig.focusTimeout = 0
-        } else {
-
-            try {
-                val durS = selectedOption.substring(0, selectedOption.length - 1)
-                val dur = durS.toLong()
-
-                camConfig.focusTimeout = dur
-
-            } catch (exception: Exception) {
-
-                mActivity.showMessage(
-                    getString(R.string.unexpected_error_while_setting_focus_timeout)
-                )
-
-            }
+    fun updateFocusTimeout(savedOption: String) {
+        // CamConfig persists the stable legacy values "Off" and "5s" (etc.).
+        val seconds = if (savedOption == "Off") 0 else savedOption.removeSuffix("s").toIntOrNull()
+        val position = seconds?.let { timeOptionSeconds.indexOf(it) } ?: -1
+        if (position < 0) {
+            mActivity.showMessage(getString(R.string.unexpected_error_while_setting_focus_timeout))
+            return
         }
-
-        focusTimeoutSpinner.setSelection(timeOptions.indexOf(selectedOption), false)
+        camConfig.focusTimeout = timeOptionSeconds[position].toLong()
+        focusTimeoutSpinner.setSelection(position, false)
     }
 
     private fun updateTimerDuration(duration: Int) {
@@ -566,8 +542,7 @@ class SettingsDialog(val mActivity: MainActivity, themedContext: Context) :
         // would otherwise stay unset for a looper pass.
         updateTimerDuration(duration)
 
-        val option = if (duration == 0) timeOptions[0] else "${duration}s"
-        timerSpinner.setSelection(timeOptions.indexOf(option).coerceAtLeast(0), false)
+        timerSpinner.setSelection(timeOptionSeconds.indexOf(duration).coerceAtLeast(0), false)
     }
 
     fun updateVideoQuality(choice: String, resCam: Boolean = true) {
