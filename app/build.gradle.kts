@@ -87,7 +87,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en")
+        localeFilters += listOf("en", "b+zh+Hans")
     }
 }
 
