@@ -44,7 +44,7 @@
     <string name="include_audio">录制声音</string>
     <string name="enable_eis">电子防抖</string>
     <string name="video_quality">视频画质</string>
-    <string name="optimize_for">优化偏好</string>
+    <string name="optimize_for">拍照优先项</string>
     <string name="quality">画质优先</string>
     <string name="latency">速度优先</string>
     <string name="preview">预览</string>
@@ -89,7 +89,7 @@
     <string name="storage_location">保存位置</string>
     <string name="revert_back_to_dcim">恢复为 DCIM 目录</string>
     <string name="image_quality">照片画质</string>
-    <string name="image_quality_desc" formatted="false">将照片画质设为 1% 至 100%。</string>
+    <string name="image_quality_desc" formatted="false">可将照片画质设为 1%～100%。</string>
     <string name="photo">照片</string>
     <string name="remove_exif_title">拍摄后移除 EXIF 数据</string>
     <string name="remove_exif_subtitle">记录拍摄位置是独立设置。</string>
@@ -107,8 +107,8 @@
     <string name="share_text_via">分享文本</string>
     <string name="unable_to_obtain_file_details">无法获取文件详细信息</string>
     <string name="no_editor_app_error">未找到可编辑此内容的应用</string>
-    <string name="edit_not_allowed">安全模式下无法编辑图片。</string>
-    <string name="sharing_not_allowed">安全模式下无法分享图片。</string>
+    <string name="edit_not_allowed">锁屏相机中不能编辑照片。</string>
+    <string name="sharing_not_allowed">锁屏相机中不能分享照片。</string>
     <string name="edit_image">编辑图片</string>
     <string name="share_image">分享图片</string>
     <string name="unable_to_share_media">无法分享此文件</string>
@@ -120,7 +120,7 @@
     <string name="delete_description">确定删除此文件（%s）吗？</string>
     <string name="cancel">取消</string>
     <string name="no_image">请先拍照或录像，再查看拍摄内容。</string>
-    <string name="empty_gallery">未找到拍摄的照片或视频</string>
+    <string name="empty_gallery">没有可查看的照片或视频</string>
     <string name="bind_failure">系统或硬件异常，无法打开相机。请尝试重启手机。</string>
     <string name="extension_mode_unavailable">此设备不支持该拍摄模式。</string>
     <string name="quality_unsupported">当前摄像头不支持 %1$s，已改用其他画质录制。</string>
@@ -128,12 +128,12 @@
     <string name="extensions_manager_init_failure">系统或硬件异常，无法初始化扩展拍摄模式。请尝试重启手机。</string>
     <string name="unsupported_taking_picture_while_recording">当前设置下，此设备不支持边录边拍。</string>
     <string name="location_unavailable">暂时无法获取位置，未记录拍摄位置</string>
-    <string name="existing_no_image">未找到图片，正在退出应用内相册。</string>
+    <string name="existing_no_image">没有可查看的照片或视频，正在关闭相册。</string>
     <string name="no_barcode_selected">手动模式下至少要选择一种条码格式</string>
     <string name="flash_unavailable_in_selected_mode">当前拍摄模式不支持闪光灯。</string>
     <string name="front_camera_unavailable">未检测到前置摄像头，请稍后再试。</string>
     <string name="rear_camera_unavailable">未检测到后置摄像头，请稍后再试。</string>
-    <string name="qr_rear_camera_unavailable">后置摄像头不可用，已改用前置摄像头扫码。</string>
+    <string name="qr_rear_camera_unavailable">后置摄像头不可用，已切换到前置摄像头扫码。</string>
     <string name="folder_not_found">找不到保存位置</string>
     <string name="reverting_to_default_folder">之前选的文件夹可能已被删除，已恢复保存到 DCIM。你可以重新选择保存位置。</string>
     <string name="more_settings_unavailable_during_recording">录像期间无法打开更多设置</string>
@@ -143,7 +143,7 @@
     <string name="flash_unavailable_in_current_mode">当前模式不支持闪光灯或补光灯</string>
     <string name="unexpected_error_while_setting_focus_timeout">设置对焦超时失败</string>
     <string name="unexpected_error_while_setting_timer_duration">设置自拍倒计时失败</string>
-    <string name="storage_location_updated">保存位置已更改为 %s</string>
+    <string name="storage_location_updated">照片和视频将保存到 %s</string>
     <string name="no_directory_selected">未选择文件夹</string>
     <string name="choose_storage_location">选择保存位置</string>
     <string name="are_you_sure">确定吗？</string>
@@ -185,7 +185,7 @@
     <string name="inaccessible_video">无法访问视频 %s</string>
     <string name="main_storage">内部存储</string>
     <string name="zsl_setting_title">零快门延迟</string>
-    <string name="zsl_setting_desc">开启后可更快拍照，并忽略「等待对焦锁定」设置。部分设备上可能无法正常工作。</string>
+    <string name="zsl_setting_desc">开启零快门延迟可更快拍照，并会忽略「等待对焦锁定」。部分设备可能不兼容。</string>
     <string name="audio_permission_failed_in_recording">录像期间无法请求麦克风权限</string>
     <string name="tap_to_mute_audio">点按关闭录音</string>
     <string name="tap_to_unmute_audio">点按恢复录音</string>
