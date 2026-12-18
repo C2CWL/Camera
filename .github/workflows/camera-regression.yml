@@ -1,0 +1,63 @@
+name: Camera Android regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '.github/workflows/camera-regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  camera-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Run lockscreen gallery and Chinese locale tests on Android 14
+        shell: bash
+        run: |
+          image='system-images;android-34;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platform-tools' emulator "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name camera-ci \
+            --package "$image" --device pixel_2 --path "$ANDROID_AVD_HOME/camera-ci.avd" --force
+          test -s "$ANDROID_AVD_HOME/camera-ci.ini"
+          "$ANDROID_HOME/emulator/emulator" -avd camera-ci -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader -no-snapshot >"$RUNNER_TEMP/camera-emulator.log" 2>&1 &
+          trap 'adb emu kill || true; tail -100 "$RUNNER_TEMP/camera-emulator.log"' EXIT
+          timeout 240s adb wait-for-device
+          for attempt in {1..100}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then
+              break
+            fi
+            sleep 3
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          ./gradlew :app:connectedDebugAndroidTest \
+            -Pandroid.testInstrumentationRunnerArguments.class=app.grapheneos.camera.InAppGalleryRegressionTest,app.grapheneos.camera.SimplifiedChineseResourcesTest \
+            --no-daemon --stacktrace
+      - name: Upload Android test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: camera-android-test-results
+          path: app/build/outputs/androidTest-results/
